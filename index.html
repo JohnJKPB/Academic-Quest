@@ -3,126 +3,1324 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Academic Quest- Gamified Learning</title>
+  <title>Academi-quest - RPG Universitario Semestral con Boss 100 HP</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- EFECTOS VISUALES DE IMPACTO -->
-  <div id="screenBlast" class="screen-blast"></div>
-  <div id="bossBeam" class="boss-beam"></div>
-
-  <!-- BARRA SUPERIOR (NAVBAR) -->
-  <header class="top-bar">
-    <div class="brand-logo">
-      <div class="logo-badge">🎓</div>
-      <span>Academic Quest</span>
-    </div>
-
-    <div class="stats-container">
-      <div class="stat-badge brains" title="Energía Mental / Vidas">
-        🧠 <span id="brainCount">20</span>/20
-      </div>
-      <div class="stat-badge gems" title="Gemas / XP">
-        💎 <span id="gemCount">850</span>
-      </div>
-      <div class="stat-badge streak" title="Racha de Días">
-       🔥 <span id="streakCount">14</span>
+  <!-- PANTALLA DE AUTENTICACIÓN Y VERIFICACIÓN 2FA -->
+  <div id="authScreen" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">Academi-quest</div>
+      <div class="security-badge" id="txtAuthBadge">🛡️ Seguridad 2FA (SMS / Correo / Google)</div>
+      
+      <div class="auth-tabs">
+        <button id="tabGoogle" class="auth-tab-btn active" onclick="switchAuthTab('google')">🌐 Google</button>
+        <button id="tabPhone" class="auth-tab-btn" onclick="switchAuthTab('phone')">📱 Celular</button>
+        <button id="tabEmail" class="auth-tab-btn" onclick="switchAuthTab('email')">✉️ Correo</button>
       </div>
 
-      <button id="avatarBtn" class="avatar-select-btn">
-        <span>👤 Mascota</span>
-      </button>
-
-      <button id="langBtn" class="lang-btn">
-        <span>🇪🇸 ES</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- CUERPO PRINCIPAL -->
-  <div class="app-body">
-
-    <!-- PANEL IZQUIERDO: CARRERAS -->
-    <div class="majors-sidebar">
-      <div class="sidebar-title" id="txtMajorsTitle">Carreras</div>
-      <div id="majorsList"></div>
-    </div>
-
-    <!-- MAPA CENTRAL: ÁRBOL DE RAMAS -->
-    <div class="study-map-container">
-      <div class="map-header">
-        <h2 id="currentMajorTitle">Medicina</h2>
-        <p id="txtMapSubtitle">Supera las ramas de estudio para desafiar al Guardián del Castillo</p>
-      </div>
-
-      <div class="tree-viewport" id="treeViewport"> 
-        <svg class="tree-svg-connections" id="treeSvg"></svg>
-        <div id="nodesContainer"></div>
-        
-        <!-- AVATAR JUGADOR QUE SALTA -->
-        <div id="playerAvatar" class="player-mascot-avatar"></div>
-      </div>
-    </div>
-
-    <!-- PANEL DERECHO: MASCOTA COMPAÑERA -->
-    <div class="side-companion-card">
-      <div class="speech-bubble" id="companionBubble">
-        ¡Hola! Soy Marcianito. ¡Elige un tema del árbol para repasar juntos!
-      </div>
-      <div class="companion-box" id="sidebarMascotImg"></div>
-      <div class="companion-name-tag" id="companionName">Marcianito 👽</div>
-    </div>
-
-  </div>
-
-  <!-- MODAL DE QUIZ / CASTILLO BOSS -->
-  <div id="quizModal" class="modal-overlay">
-    <div class="quiz-card">
-      <div class="quiz-header">
-        <div style="display: flex; flex-direction: column;">
-          <h3 id="quizTitle">Examen de Rama</h3>
-          <span id="quizSubtitle">Responde correctamente para avanzar</span>
-        </div>
-        <button class="close-modal-btn" onclick="closeQuiz()">✕</button>
-      </div>
-
-      <!-- BARRA DE VIDA DEL BOSS -->
-      <div id="bossHpContainer" style="display: none;">
-        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 800; margin-bottom: 0.3rem;">
-          <span id="bossName">Guardián Boss</span>
-          <span id="bossHpTxt">HP: 100/100</span>
-        </div>
-        <div class="boss-hp-bar-container">
-          <div id="bossHpFill" class="boss-hp-fill"></div>
-        </div>
-      </div>
-
-      <div class="question-text" id="questionTxt">Cargando pregunta...</div>
-
-      <div class="options-grid" id="optionsGrid"></div>
-
-      <div class="quiz-footer">
-        <button class="hint-btn" onclick="useHint()">
-          💡 <span id="txtHintBtn">Pista (15 💎)</span>
+      <div id="authGoogleBox" style="display:flex; flex-direction:column; gap:1rem; width:100%;">
+        <p id="txtGoogleDesc" style="font-size:0.85rem; color:var(--text-sub); font-weight:700;">Conéctate al instante usando tu cuenta de Google verificada.</p>
+        <button class="social-btn" onclick="loginWithGoogle()" style="background:#ffffff; color:#1e293b; border:2px solid var(--border-color); box-shadow:0 4px 0 #cbd5e1;">
+          <span>🌐</span> <span id="txtGoogleBtn">Iniciar sesión con Google</span>
         </button>
-        <span class="hint-text-display" id="hintTxt"></span>
+      </div>
+
+      <div id="authPhoneBox" style="display:none; flex-direction:column; gap:0.75rem; width:100%;">
+        <div id="phoneStep1" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <input type="tel" id="userPhone" class="security-input" placeholder="📱 Número de celular (ej. 3101234567)">
+          <button class="social-btn" onclick="sendPhoneSmsOtp()" id="txtSmsBtn">📲 Enviar código por SMS</button>
+        </div>
+        <div id="phoneStep2" style="display:none; flex-direction:column; gap:0.75rem;">
+          <p id="smsNotice" style="font-size:0.8rem; color:#059669; font-weight:800;"></p>
+          <input type="text" id="phoneOtpInput" class="security-input" placeholder="🔢 Código de 6 dígitos" maxlength="6">
+          <button class="social-btn" onclick="verifyPhoneOtp()" style="background:#059669; border-color:#047857; box-shadow:0 4px 0 #065f46;" id="txtVerifySmsBtn">✅ Verificar y Entrar</button>
+        </div>
+      </div>
+
+      <div id="authEmailBox" style="display:none; flex-direction:column; gap:0.75rem; width:100%;">
+        <div id="emailStep1" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <input type="email" id="userEmail" class="security-input" placeholder="📧 Tu correo electrónico">
+          <input type="password" id="userPassword" class="security-input" placeholder="🔑 Tu contraseña">
+          <button class="social-btn" onclick="sendEmailOtp()" id="txtEmailBtn">✉️ Enviar código al Correo</button>
+        </div>
+        <div id="emailStep2" style="display:none; flex-direction:column; gap:0.75rem;">
+          <p id="emailNotice" style="font-size:0.8rem; color:#059669; font-weight:800;"></p>
+          <input type="text" id="emailOtpInput" class="security-input" placeholder="🔢 Código de 6 dígitos" maxlength="6">
+          <button class="social-btn" onclick="verifyEmailOtp()" style="background:#059669; border-color:#047857; box-shadow:0 4px 0 #065f46;" id="txtVerifyEmailBtn">✅ Verificar y Entrar</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL SELECTOR DE AVATAR -->
-  <div id="avatarModal" class="modal-overlay">
-    <div class="quiz-card">
-      <div class="quiz-header">
-        <h3 id="txtAvatarTitle">Selecciona tu Mascota</h3>
-        <button class="close-modal-btn" onclick="closeAvatarModal()">✕</button>
-      </div>
-      <div class="avatar-grid" id="avatarGrid"></div>
-    </div>
+  <!-- EFECTO DE PODER DE BOSS (CASTILLO) -->
+  <div id="bossPower" class="boss-power-overlay">
+    <div class="boss-power-text" id="powerMsg">¡PODER DEL BOSS CASTILLO! ⚡🔥</div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- BARRA LATERAL DE NAVEGACIÓN -->
+  <aside class="sidebar-left">
+    <div class="sidebar-brand">Academi-quest</div>
+    
+    <div class="lang-selector-box">
+      <span>🌐</span>
+      <select id="langSelect" class="lang-select" onclick="event.stopPropagation()" onchange="changeLanguage(this.value)">
+        <option value="es" selected>Español</option>
+        <option value="en">English</option>
+        <option value="pt">Português</option>
+      </select>
+    </div>
+
+    <div class="nav-menu">
+      <div id="navConstelacion" class="nav-item active" onclick="switchView('constelacion')">🌌 <span data-i18n="navConst">Semestres & Constelación</span></div>
+      <div id="navVoz" class="nav-item" onclick="switchView('voz')">🎙️ <span data-i18n="navVoice">Tutor Voz IA</span></div>
+      <div id="navLigas" class="nav-item" onclick="switchView('ligas')">🏆 <span data-i18n="navLeagues">Ligas & Cofres</span></div>
+      <div id="navDesafios" class="nav-item" onclick="switchView('desafios')">⚔️ <span data-i18n="navArena">Desafíos Arena</span></div>
+      <div id="navAjedrez" class="nav-item" onclick="switchView('ajedrez')">♟️ <span data-i18n="navChess">Academia Ajedrez</span></div>
+      <div id="navPerfil" class="nav-item" onclick="switchView('perfil')">👤 <span data-i18n="navProfile">Perfil RPG</span></div>
+      <div class="nav-item" onclick="logout()">🚪 <span data-i18n="navLogout">Salir</span></div>
+    </div>
+  </aside>
+
+  <!-- CONTENEDOR PRINCIPAL DE VISTAS -->
+  <main class="main-content">
+    
+    <!-- VISTA 1: ÁRBOL SEMESTRAL Y RAMAS DE ESTUDIO -->
+    <section id="viewConstelacion" class="view-section active-view">
+      <div class="constellation-container">
+        
+        <div class="stats-row" style="width: 100%; margin-bottom: 1rem;">
+          <div class="stat-item" id="userAvatarDisplayHeader" style="font-size:1.2rem;">🧑‍💻</div>
+          <div class="stat-item" style="color:#d97706;">🔥 <span id="streakCount">14</span></div>
+          <div class="stat-item" style="color:#0284c7;">💎 <span id="gemCount">850</span></div>
+          <div class="stat-item" style="color:#db2777;">🧠 <span id="brainCount">25</span>/25</div>
+          <div class="stat-item" style="color:#16a34a;">⚡ XP: <span id="xpCount">120</span></div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 0.5rem;">
+          <h3 id="constTitle" style="font-family:'Fredoka',sans-serif; font-size:1.6rem; color:var(--brand-navy);">Medicina</h3>
+          <p id="constSub" style="font-size:0.85rem; color:var(--text-sub);" data-i18n="constSubText">Malla Curricular Universitaria por Semestres & Boss del Castillo</p>
+        </div>
+
+        <div class="semester-grid" id="semesterGridContainer"></div>
+
+      </div>
+
+      <aside class="sidebar-right">
+        <div class="widget-card">
+          <h4 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy);" data-i18n="selectCareerTitle">🎓 Selecciona tu Carrera</h4>
+          <div id="majorsList" style="display:flex; flex-direction:column; gap:0.5rem; margin-top:0.5rem;"></div>
+        </div>
+
+        <div class="widget-card" style="background:#fefce8; border-color:#fde047;">
+          <h4 style="font-family:'Fredoka',sans-serif; color:#854d0e;" data-i18n="chestWidgetTitle">🎁 Cofre de Experiencia</h4>
+          <p id="chestStatusText" style="font-size:0.8rem; color:#713f12;" data-i18n="chestWidgetDesc">Completa 3 lecciones o usa la app por 10 min para abrir tu cofre.</p>
+          <button class="social-btn" onclick="claimChestReward()" id="claimChestBtn" style="background:#ca8a04; border-color:#a16207; box-shadow:0 3px 0 #854d0e; font-size:0.85rem; padding:0.5rem;" data-i18n="claimChestBtn">📦 Reclamar Cofre (+50 XP)</button>
+        </div>
+
+        <div class="widget-card" style="align-items: center; text-align: center;">
+          <div style="font-size: 3.5rem;">🤖</div>
+          <h4 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy);">Body IA 💙</h4>
+          <p style="font-size: 0.85rem; color: var(--text-sub);" data-i18n="bodyAiHint">¡Di "Hola" en el Tutor de Voz para hablar conmigo!</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VISTA 2: PÁGINA COMPLETA DE QUIZ / EVALUACIÓN (SIN MODAL FLOTANTE) -->
+    <section id="viewQuiz" class="view-section" style="flex-direction: column; align-items: center; width: 100%;">
+      <div class="quiz-page-container">
+        <div class="quiz-page-header">
+          <div>
+            <button class="social-btn" onclick="switchView('constelacion')" style="width: auto; padding: 0.4rem 0.9rem; font-size: 0.8rem; background: #64748b; border-color: #475569; box-shadow: 0 2px 0 #334155; margin-bottom: 0.5rem;">⬅️ Volver a Semestres</button>
+            <h3 id="quizPageTitle" style="font-family:'Fredoka',sans-serif; font-size: 1.4rem; color: var(--brand-navy);">Materia Universitaria</h3>
+            <span id="quizPageSub" style="font-size: 0.85rem; color: var(--text-sub); font-weight: 700;">Progreso de la materia: 0 / 18</span>
+          </div>
+          <div id="quizPageAvatar" style="font-size: 2.2rem;">🧑‍💻</div>
+        </div>
+
+        <div id="quizBossHpBox" style="display:none; width: 100%;">
+          <div style="display:flex; justify-content:space-between; font-size:0.9rem; font-weight:800;">
+            <span id="bossName">🏰 Boss del Castillo (100 HP)</span>
+            <span id="bossHpTxt">HP: 100 / 100</span>
+          </div>
+          <div class="boss-hp-bar">
+            <div id="bossHpFill" class="boss-hp-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <button class="ai-help-btn" onclick="askBodyAI()" data-i18n="askHintBtn">🤖 Pedir pista a Body IA</button>
+        <div id="aiHintBox" class="ai-hint-box"></div>
+        <div class="question-text" id="questionTxt">Cargando pregunta de la malla curricular...</div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: TUTOR DE VOZ IA -->
+    <section id="viewVoz" class="view-section" style="flex-direction: column; gap: 1.5rem; align-items: center;">
+      <div class="voice-chat-box">
+        <h2 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy);" data-i18n="voiceTitle">🎙️ Tutor de Voz IA con Body</h2>
+        <p id="aiVoicePrompt" style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);" data-i18n="voiceDesc">Di <b>"¡Hola!"</b> para que Body te salude y te empiece a hacer preguntas sobre tu carrera en voz alta.</p>
+        <div class="mic-btn" onclick="startVoiceInteraction()">🎙️</div>
+        <div id="userSpeechResult" style="background:#f8fafc; border:2px solid var(--border-color); border-radius:12px; padding:1rem; width:100%; font-weight:700; color:var(--text-sub);" data-i18n="voiceResultBox">Tu voz aparecerá aquí...</div>
+        <button class="social-btn" onclick="speakAiGreeting()" style="width:auto; padding: 0.5rem 1.5rem; background:var(--brand-blue); color:#fff; box-shadow:0 3px 0 #1d4ed8;" data-i18n="listenGreetingBtn">🔊 Escuchar Saludo de Body</button>
+      </div>
+    </section>
+
+    <!-- VISTA 4: LIGAS, DIVISIONES Y COFRES -->
+    <section id="viewLigas" class="view-section" style="flex-direction: column; gap: 1.5rem; align-items: center;">
+      <div class="league-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy);" data-i18n="leaguesTitle">🏆 Sistema de Ligas & Divisiones</h2>
+          <div id="userCurrentDivisionBadge" class="rainbow-league-badge">🌈 División Arcoíris (Activa)</div>
+        </div>
+        <p style="font-weight:700; color:var(--text-sub); font-size:0.9rem;" data-i18n="leaguesDesc">Academi-quest cuenta con 10 divisiones competitivas. Cada 15 días, los mejores jugadores ascienden a la legendaria **División Arcoíris**, desbloqueando una medalla de cristal exclusiva.</p>
+        <div class="chest-reward-card">
+          <div>
+            <h4 style="font-family:'Fredoka',sans-serif;" data-i18n="chestBoxTitle">🎁 Cofre de Recompensa Activo</h4>
+            <p id="chestProgressInfo" style="font-size:0.8rem; font-weight:700;">Lecciones completadas hoy: <span id="completedLessonsCount">0</span> / 3 (o 10 min de estudio)</p>
+          </div>
+          <button class="social-btn" onclick="claimChestReward()" style="width:auto; background:#713f12; border-color:#451a03; box-shadow:0 3px 0 #451a03;" data-i18n="openChestBtn">Abrir Cofre 🔓</button>
+        </div>
+        <h3 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy); margin-top:0.5rem;" data-i18n="divisionsTableTitle">📜 Las 10 Divisiones + 1 Arcoíris</h3>
+        <table class="leaderboard-table">
+          <thead><tr><th data-i18n="thDiv">División</th><th data-i18n="thReq">Requisito de XP</th><th data-i18n="thMedal">Medalla / Estado</th></tr></thead>
+          <tbody>
+            <tr><td>10. Diamante 💎</td><td>1,500+ XP</td><td>Corona de Diamante</td></tr>
+            <tr><td>9. Obsidiana 🖤</td><td>1,200+ XP</td><td>Cristal Oscuro</td></tr>
+            <tr><td>8. Perla 🐚</td><td>1,000+ XP</td><td>Brillo Nacarado</td></tr>
+            <tr><td>7. Amatista 🟣</td><td>800+ XP</td><td>Piedra Mística</td></tr>
+            <tr><td>6. Esmeralda 🟢</td><td>650+ XP</td><td>Trébol de Sabiduría</td></tr>
+            <tr><td>5. Rubí 🔴</td><td>500+ XP</td><td>Fuego Estelar</td></tr>
+            <tr><td>4. Zafiro 🔵</td><td>350+ XP</td><td>Océano Sabio</td></tr>
+            <tr><td>3. Oro 🥇</td><td>200+ XP</td><td>Medalla Dorada</td></tr>
+            <tr><td>2. Plata 🥈</td><td>100+ XP</td><td>Escudo Plateado</td></tr>
+            <tr><td>1. Bronce 🥉</td><td>0 XP</td><td>Iniciador</td></tr>
+            <tr style="background:#fefce8;"><td><b>🌟 División Arcoíris 🌈</b></td><td><b>Top 3 Global (Cada 15 días)</b></td><td><span style="color:#d97706; font-weight:800;" data-i18n="rainbowStatus">Medalla Arcoíris en Perfil 👑</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA 5: ACADEMIA DE AJEDREZ 8x8 Y PODIO RPG -->
+    <section id="viewAjedrez" class="view-section" style="flex-direction: column; gap: 1.5rem; align-items: center;">
+      <div class="chess-container">
+        <h2 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy);" data-i18n="chessAcademyTitle">♟️ Academia de Ajedrez 8x8 & Podio RPG</h2>
+        
+        <div class="chess-tabs">
+          <button id="tabTutorial" class="chess-tab-btn active" onclick="switchChessTab('tutorial')" data-i18n="chessTab1">1. Aprende Piezas</button>
+          <button id="tabIa" class="chess-tab-btn" onclick="switchChessTab('ia')" data-i18n="chessTab2">2. Jugar vs Body IA</button>
+          <button id="tabAmigos" class="chess-tab-btn" onclick="switchChessTab('amigos')" data-i18n="chessTab3">3. Jugar con Amigos</button>
+          <button id="tabPodio" class="chess-tab-btn" onclick="switchChessTab('podio')" data-i18n="chessTab4">👑 Podio & Rey RPG</button>
+        </div>
+
+        <div id="chessTutorialContent" style="display:flex; flex-direction:column; align-items:center; gap:1rem; width:100%;">
+          <p id="tutorialText" style="font-weight:800; color:var(--text-main); text-align:center; font-size:1.05rem;">
+            🤖 <b>Body IA:</b> ¡Bienvenido a la escuela de ajedrez! Aprende cómo se mueve cada pieza paso a paso.
+          </p>
+          <div class="chess-board-grid" id="tutorialBoard"></div>
+          <button class="social-btn" onclick="nextChessLesson()" style="width:auto; padding:0.5rem 1.5rem;" data-i18n="nextLessonBtn">Siguiente Lección ➡️</button>
+        </div>
+
+        <div id="chessIaContent" style="display:none; flex-direction:column; align-items:center; gap:1rem; width:100%;">
+          <p id="chessPlayNotice" style="font-weight:800; color:var(--text-sub); text-align:center;">Mueves tus fichas blancas (abajo). Body IA responderá inmediatamente.</p>
+          <div class="chess-board-grid" id="mainChessBoard"></div>
+          <div style="display:flex; gap:1rem; align-items:center;">
+            <button class="social-btn" onclick="resetChessBoard()" style="background:#64748b; border-color:#475569; box-shadow:0 3px 0 #334155; font-size:0.85rem; padding:0.5rem 1rem;" data-i18n="resetBoardBtn">🔄 Reiniciar Partida</button>
+            <div id="iaMsg" style="font-weight:800; color:#059669;"></div>
+          </div>
+        </div>
+
+        <div id="chessAmigosContent" style="display:none; flex-direction:column; align-items:center; gap:1rem; width:100%;">
+          <p style="font-weight:800; color:var(--text-sub);" data-i18n="chessFriendsDesc">¡Estás listo! Invita a un amigo compartiendo tu sala privada.</p>
+          <div style="background:#f8fafc; border:2px solid var(--border-color); padding:1.5rem; border-radius:16px; width:100%; text-align:center;">
+            <p style="font-size:0.9rem; font-weight:800; margin-bottom:0.5rem;" data-i18n="matchLinkText">Tu Enlace de Partida:</p>
+            <input type="text" value="https://academi-quest.app/ajedrez/sala?id=andres_partida" readonly style="width:100%; padding:0.5rem; font-size:0.8rem; border:1px solid #cbd5e1; border-radius:8px; text-align:center; background:#fff; margin-bottom:1rem;">
+            <button class="social-btn" onclick="winFriendMatch()" style="background:#059669; border-color:#047857; box-shadow:0 3px 0 #047857;" data-i18n="simulateWinBtn">Simular Partida Ganada contra Amigo (+1 Victoria)</button>
+            <p id="friendWinsCount" style="margin-top:0.75rem; font-weight:800; color:var(--brand-blue);"><span data-i18n="friendWinsText">Tus victorias contra amigos:</span> <span id="winsNum">18</span> / 20</p>
+          </div>
+        </div>
+
+        <div id="chessPodioContent" style="display:none; flex-direction:column; align-items:center; gap:1rem; width:100%;">
+          <h3 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy);" data-i18n="podiumTitle">👑 Podio Supremo RPG & Salón de la Fama</h3>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Puesto</th>
+                <th>Avatar & Maestro</th>
+                <th>Nivel RPG</th>
+                <th>Victorias</th>
+                <th>Insignia / Título</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>🥇 1</td>
+                <td>🧙‍♂️ Alejandro Chess</td>
+                <td>Nivel 35 ⚡</td>
+                <td>34</td>
+                <td><span style="color:#d97706;">Rey Actual 👑</span></td>
+              </tr>
+              <tr>
+                <td>🥈 2</td>
+                <td>🥷 Valeria Grandmaster</td>
+                <td>Nivel 28 ⚡</td>
+                <td>29</td>
+                <td><span style="color:#0284c7;">Gran Maestro</span></td>
+              </tr>
+              <tr style="background:#f0fdf4;">
+                <td>🥉 3</td>
+                <td><span id="podiumUserAvatarDisplay">🧑‍💻</span> <span id="podiumUserName">Andrés Piedrahita</span> (Tú)</td>
+                <td>Nivel 15 ⚡</td>
+                <td><span id="podiumWins">18</span></td>
+                <td><span style="color:#8b5cf6; font-weight:800;" id="userTitleStatus">Medalla Arcoíris 🌈</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div id="crownActionBox" style="margin-top:1rem; text-align:center;">
+            <p id="crownMsg" style="font-size:0.85rem; font-weight:800; color:var(--text-sub);" data-i18n="crownMsgText">¡Gana 20 partidas contra amigos para desbloquear el duelo contra el Rey Actual!</p>
+            <button id="crownBtn" class="social-btn" onclick="challengeTheKing()" disabled style="background:#94a3b8; border-color:#64748b; box-shadow:0 3px 0 #475569; margin-top:0.5rem;" data-i18n="challengeKingBtn">⚔️ Desafiar al Rey por la Corona</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VISTA 6: DESAFÍOS (ARENA) -->
+    <section id="viewDesafios" class="view-section" style="flex-direction: column; gap: 1.5rem;">
+      <div class="widget-card" style="width: 100%;">
+        <h4 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy);" data-i18n="arenaTitle">⚔️ Arena de Desafíos & Ranking Estudiantil</h4>
+        <table class="leaderboard-table">
+          <thead><tr><th data-i18n="thPos">Pos</th><th data-i18n="thStudent">Estudiante</th><th data-i18n="thScore">Puntaje (GEM)</th><th data-i18n="thErrors">Errores</th><th data-i18n="thStatus">Estado</th></tr></thead>
+          <tbody>
+            <tr><td>🥇 1</td><td>🧙‍♀️ Sofía Mendoza</td><td>1,420 💎</td><td>2</td><td><span style="color:#059669;" data-i18n="statusLeader">Líder</span></td></tr>
+            <tr><td>🥈 2</td><td>🦸‍♂️ Carlos Rincón</td><td>1,280 💎</td><td>4</td><td><span style="color:#0284c7;" data-i18n="statusActive">Activo</span></td></tr>
+            <tr><td>🥉 3</td><td><span id="arenaUserAvatarDisplay">🧑‍💻</span> Andrés Piedrahita (Tú)</td><td id="userScoreCell">850 💎</td><td id="userErrorsCell">3</td><td><span style="color:#d97706;" data-i18n="statusFighting">En pelea</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA 7: PERFIL RPG Y PERSONALIZACIÓN DE AVATAR -->
+    <section id="viewPerfil" class="view-section" style="flex-direction: column; gap: 1.5rem;">
+      <div class="widget-card">
+        <h4 style="font-family:'Fredoka',sans-serif; color:var(--brand-navy);" data-i18n="profileTitle">👤 Perfil & Personalización RPG</h4>
+        
+        <div style="background:#f8fafc; border:2px solid var(--border-color); padding:1rem; border-radius:16px; margin-top:0.5rem;">
+          <p style="font-weight:800; font-size:0.9rem; margin-bottom:0.5rem;">🎨 Elige tu Avatar RPG:</p>
+          <div style="display:flex; gap:0.5rem; font-size:1.8rem; cursor:pointer;" id="avatarChoices">
+            <span onclick="setAvatar('🧑‍💻')">🧑‍💻</span>
+            <span onclick="setAvatar('🧙‍♂️')">🧙‍♂️</span>
+            <span onclick="setAvatar('🥷')">🥷</span>
+            <span onclick="setAvatar('🦸‍♂️')">🦸‍♂️</span>
+            <span onclick="setAvatar('🤖')">🤖</span>
+            <span onclick="setAvatar('🦁')">🦁</span>
+            <span onclick="setAvatar('🚀')">🚀</span>
+          </div>
+        </div>
+
+        <p style="margin-top:0.75rem;"><b data-i18n="profileName">Nombre:</b> Andrés Piedrahita</p>
+        <p><b>Clase / Rol:</b> Ingeniero / Estudiante Tecnólogo ADSO 💻</p>
+        <p><b>Nivel RPG:</b> 15 (⚡ <span id="profileXpNum">120</span> XP)</p>
+        <p><b data-i18n="profileStreak">Racha estelar:</b> 14 días 🔥</p>
+        <p><b data-i18n="profileGems">Gemas acumuladas:</b> <span id="profileGems">850</span> 💎</p>
+        <p><b data-i18n="profileDivision">División Actual:</b> <span style="color:#8b5cf6; font-weight:800;">División Arcoíris 🌈 (Medalla Activa)</span></p>
+        <p><b data-i18n="profileChessWins">Victorias de Ajedrez:</b> <span id="profileWins">18</span> / 20</p>
+        
+        <button class="social-btn" onclick="copyInviteLink()" style="margin-top:1rem; background:var(--brand-blue); color:#fff; box-shadow:0 3px 0 #1d4ed8;" data-i18n="copyLinkBtn">🔗 Copiar Enlace para Amigos</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let generatedOtp = "";
+    let friendWins = 18;
+    let currentLang = 'es';
+    let brains = 25;
+    let maxBrains = 25;
+    let correctStreakCount = 0;
+    let xp = 120;
+    let completedLessons = 0;
+    let appMinutesUsed = 0;
+    let currentUserAvatar = '🧑‍💻';
+
+    function setAvatar(emoji) {
+      currentUserAvatar = emoji;
+      document.getElementById('userAvatarDisplayHeader').innerText = emoji;
+      document.getElementById('podiumUserAvatarDisplay').innerText = emoji;
+      document.getElementById('arenaUserAvatarDisplay').innerText = emoji;
+      document.getElementById('quizPageAvatar').innerText = emoji;
+      alert(`🎨 ¡Avatar actualizado a ${emoji} con éxito!`);
+    }
+
+    setInterval(() => {
+      appMinutesUsed++;
+      if (appMinutesUsed === 10 || appMinutesUsed === 15 || appMinutesUsed === 20) {
+        document.getElementById('chestStatusText').innerText = "🎁 ¡Cofre desbloqueado por tiempo de uso!";
+      }
+    }, 60000);
+
+    const translations = {
+      es: {
+        txtAuthBadge: "🛡️ Seguridad 2FA (SMS / Correo / Google)",
+        tabGoogle: "🌐 Google",
+        tabPhone: "📱 Celular",
+        tabEmail: "✉️ Correo",
+        txtGoogleDesc: "Conéctate al instante usando tu cuenta de Google verificada.",
+        txtGoogleBtn: "Iniciar sesión con Google",
+        txtSmsBtn: "📲 Enviar código por SMS",
+        txtVerifySmsBtn: "✅ Verificar y Entrar",
+        txtEmailBtn: "✉️ Enviar código al Correo",
+        txtVerifyEmailBtn: "✅ Verificar y Entrar",
+        navConst: "Semestres & Constelación",
+        navVoice: "Tutor Voz IA",
+        navLeagues: "Ligas & Cofres",
+        navArena: "Desafíos Arena",
+        navChess: "Academia Ajedrez",
+        navProfile: "Perfil RPG",
+        navLogout: "Salir",
+        constSubText: "Malla Curricular Universitaria por Semestres & Boss del Castillo",
+        selectCareerTitle: "🎓 Selecciona tu Carrera",
+        chestWidgetTitle: "🎁 Cofre de Experiencia",
+        chestWidgetDesc: "Completa 3 lecciones o usa la app por 10 min para abrir tu cofre.",
+        claimChestBtn: "📦 Reclamar Cofre (+50 XP)",
+        bodyAiHint: "¡Di \"Hola\" en el Tutor de Voz para hablar conmigo!",
+        voiceTitle: "🎙️ Tutor de Voz IA con Body",
+        voiceDesc: "Di <b>\"¡Hola!\"</b> para que Body te salude y te empiece a hacer preguntas sobre tu carrera en voz alta.",
+        voiceResultBox: "Tu voz aparecerá aquí...",
+        listenGreetingBtn: "🔊 Escuchar Saludo de Body",
+        leaguesTitle: "🏆 Sistema de Ligas & Divisiones",
+        leaguesDesc: "Academi-quest cuenta con 10 divisiones competitivas. Cada 15 días, los mejores jugadores ascienden a la legendaria División Arcoíris.",
+        chestBoxTitle: "🎁 Cofre de Recompensa Activo",
+        openChestBtn: "Abrir Cofre 🔓",
+        divisionsTableTitle: "📜 Las 10 Divisiones + 1 Arcoíris",
+        thDiv: "División",
+        thReq: "Requisito de XP",
+        thMedal: "Medalla / Estado",
+        rainbowStatus: "Medalla Arcoíris en Perfil 👑",
+        chessAcademyTitle: "♟️ Academia de Ajedrez 8x8 & Podio RPG",
+        chessTab1: "1. Aprende Piezas",
+        chessTab2: "2. Jugar vs Body IA",
+        chessTab3: "3. Jugar con Amigos",
+        chessTab4: "👑 Podio & Rey RPG",
+        nextLessonBtn: "Siguiente Lección ➡️",
+        resetBoardBtn: "🔄 Reiniciar Partida",
+        chessFriendsDesc: "¡Estás listo! Invita a un amigo compartiendo tu sala privada.",
+        matchLinkText: "Tu Enlace de Partida:",
+        simulateWinBtn: "Simular Partida Ganada contra Amigo (+1 Victoria)",
+        friendWinsText: "Tus victorias contra amigos:",
+        podiumTitle: "👑 Podio Supremo RPG & Salón de la Fama",
+        thPos: "Puesto",
+        thWins: "Victorias",
+        thTitle: "Título",
+        crownMsgText: "¡Gana 20 partidas contra amigos para desbloquear el duelo contra el Rey Actual!",
+        challengeKingBtn: "⚔️ Desafiar al Rey por la Corona",
+        arenaTitle: "⚔️ Arena de Desafíos & Ranking Estudiantil",
+        thStudent: "Estudiante",
+        thScore: "Puntaje (GEM)",
+        thErrors: "Errores",
+        thStatus: "Estado",
+        statusLeader: "Líder",
+        statusActive: "Activo",
+        statusFighting: "En pelea",
+        profileTitle: "👤 Perfil & Personalización RPG",
+        profileName: "Nombre:",
+        profileStreak: "Racha estelar:",
+        profileGems: "Gemas acumuladas:",
+        profileDivision: "División Actual:",
+        profileChessWins: "Victorias de Ajedrez:",
+        askHintBtn: "🤖 Pedir pista a Body IA",
+        aiGreeting: "¡Hola! Soy Body. Qué gusto saludarte en Academi-quest.",
+        aiHelpMsg: "🤖 Body IA: ¡Muy bien anotado! Sigue adelante con tu formación profesional."
+      },
+      en: {
+        txtAuthBadge: "🛡️ 2FA Security (SMS / Email / Google)",
+        tabGoogle: "🌐 Google",
+        tabPhone: "📱 Mobile",
+        tabEmail: "✉️ Email",
+        txtGoogleDesc: "Sign in instantly using your verified Google account.",
+        txtGoogleBtn: "Sign in with Google",
+        txtSmsBtn: "📲 Send SMS Code",
+        txtVerifySmsBtn: "✅ Verify & Enter",
+        txtEmailBtn: "✉️ Send Email Code",
+        txtVerifyEmailBtn: "✅ Verify & Enter",
+        navConst: "Semesters & Constellation",
+        navVoice: "AI Voice Tutor",
+        navLeagues: "Leagues & Chests",
+        navArena: "Challenges Arena",
+        navChess: "Chess Academy",
+        navProfile: "RPG Profile",
+        navLogout: "Logout",
+        constSubText: "University Semester Curriculum & Castle Boss",
+        selectCareerTitle: "🎓 Select Your Major",
+        chestWidgetTitle: "🎁 Experience Chest",
+        chestWidgetDesc: "Complete 3 lessons or use app for 10 min to open your chest.",
+        claimChestBtn: "📦 Claim Chest (+50 XP)",
+        bodyAiHint: "Say \"Hello\" in the Voice Tutor to talk to me!",
+        voiceTitle: "🎙️ Body AI Voice Tutor",
+        voiceDesc: "Say <b>\"Hello!\"</b> so Body can greet you and start asking questions about your major out loud.",
+        voiceResultBox: "Your speech will appear here...",
+        listenGreetingBtn: "🔊 Listen to Body's Greeting",
+        leaguesTitle: "🏆 Leagues & Divisions System",
+        leaguesDesc: "Academi-quest features 10 competitive divisions. Every 15 days, top players ascend to the legendary Rainbow Division.",
+        chestBoxTitle: "🎁 Active Reward Chest",
+        openChestBtn: "Open Chest 🔓",
+        divisionsTableTitle: "📜 The 10 Divisions + 1 Rainbow",
+        thDiv: "Division",
+        thReq: "XP Requirement",
+        thMedal: "Medal / Status",
+        rainbowStatus: "Rainbow Medal on Profile 👑",
+        chessAcademyTitle: "♟️ Chess Academy 8x8 & RPG Podium",
+        chessTab1: "1. Learn Pieces",
+        chessTab2: "2. Play vs Body AI",
+        chessTab3: "3. Play with Friends",
+        chessTab4: "👑 Podium & King RPG",
+        nextLessonBtn: "Next Lesson ➡️",
+        resetBoardBtn: "🔄 Reset Match",
+        chessFriendsDesc: "You're ready! Invite a friend by sharing your private chess room.",
+        matchLinkText: "Your Match Link:",
+        simulateWinBtn: "Simulate Won Match vs Friend (+1 Win)",
+        friendWinsText: "Your wins vs friends:",
+        podiumTitle: "👑 Supreme RPG Podium & Hall of Fame",
+        thPos: "Rank",
+        thWins: "Wins",
+        thTitle: "Title",
+        crownMsgText: "Win 20 matches against friends to unlock the duel against the Current King!",
+        challengeKingBtn: "⚔️ Challenge the King for the Crown",
+        arenaTitle: "⚔️ Challenges Arena & Student Ranking",
+        thStudent: "Student",
+        thScore: "Score (GEM)",
+        thErrors: "Errors",
+        thStatus: "Status",
+        statusLeader: "Leader",
+        statusActive: "Active",
+        statusFighting: "Battling",
+        profileTitle: "👤 Profile & RPG Customization",
+        profileName: "Name:",
+        profileStreak: "Star streak:",
+        profileGems: "Accumulated gems:",
+        profileDivision: "Current Division:",
+        profileChessWins: "Chess Wins:",
+        askHintBtn: "🤖 Ask Body AI for a hint",
+        aiGreeting: "Hello! I'm Body. It's a pleasure to welcome you to Academi-quest.",
+        aiHelpMsg: "🤖 Body AI: Very well noted! Keep going with your professional training."
+      },
+      pt: {
+        txtAuthBadge: "🛡️ Segurança 2FA (SMS / E-mail / Google)",
+        tabGoogle: "🌐 Google",
+        tabPhone: "📱 Celular",
+        tabEmail: "✉️ E-mail",
+        txtGoogleDesc: "Conecte-se instantaneamente usando sua conta do Google verificada.",
+        txtGoogleBtn: "Entrar com o Google",
+        txtSmsBtn: "📲 Enviar código por SMS",
+        txtVerifySmsBtn: "✅ Verificar e Entrar",
+        txtEmailBtn: "✉️ Enviar código por E-mail",
+        txtVerifyEmailBtn: "✅ Verificar e Entrar",
+        navConst: "Semestres & Constelação",
+        navVoice: "Tutor de Voz IA",
+        navLeagues: "Ligas & Baús",
+        navArena: "Arena de Desafios",
+        navChess: "Academia de Xadrez",
+        navProfile: "Perfil RPG",
+        navLogout: "Sair",
+        constSubText: "Currículo Semestral Universitário & Boss do Castelo",
+        selectCareerTitle: "🎓 Selecione sua Carreira",
+        chestWidgetTitle: "🎁 Baú de Experiência",
+        chestWidgetDesc: "Complete 3 lições ou use o app por 10 min para abrir seu baú.",
+        claimChestBtn: "📦 Reivindicar Baú (+50 XP)",
+        bodyAiHint: "Diga \"Olá\" no Tutor de Voz para falar comigo!",
+        voiceTitle: "🎙️ Tutor de Voz IA com Body",
+        voiceDesc: "Diga <b>\"Olá!\"</b> para que o Body te cumprimente e comece a fazer perguntas sobre sua carreira em alta voz.",
+        voiceResultBox: "Sua voz aparecerá aqui...",
+        listenGreetingBtn: "🔊 Ouvir Saudação do Body",
+        leaguesTitle: "🏆 Sistema de Ligas & Divisões",
+        leaguesDesc: "O Academi-quest possui 10 divisões competitivas. A cada 15 dias, os melhores jogadores sobem para a lendária Divisão Arco-Íris.",
+        chestBoxTitle: "🎁 Baú de Recompensa Ativo",
+        openChestBtn: "Abrir Baú 🔓",
+        divisionsTableTitle: "📜 As 10 Divisões + 1 Arco-Íris",
+        thDiv: "División",
+        thReq: "Requisito de XP",
+        thMedal: "Medalha / Status",
+        rainbowStatus: "Medalha Arco-Íris no Perfil 👑",
+        chessAcademyTitle: "♟️ Academia de Xadrez 8x8 & Pódio RPG",
+        chessTab1: "1. Aprender Peças",
+        chessTab2: "2. Jogar vs Body IA",
+        chessTab3: "3. Jogar com Amigos",
+        chessTab4: "👑 Pódio & Rei RPG",
+        nextLessonBtn: "Próxima Lição ➡️",
+        resetBoardBtn: "🔄 Reiniciar Partida",
+        chessFriendsDesc: "Você está pronto! Convide um amigo compartilhando sua sala privada.",
+        matchLinkText: "Seu Link de Partida:",
+        simulateWinBtn: "Simular Partida Vencida contra Amigo (+1 Vitória)",
+        friendWinsText: "Suas vitórias contra amigos:",
+        podiumTitle: "👑 Pódio Supremo RPG & Hall da Fama",
+        thPos: "Pos",
+        thWins: "Vitórias",
+        thTitle: "Título",
+        crownMsgText: "Ganhe 20 partidas contra amigos para desbloquear o duelo contra o Rei Atual!",
+        challengeKingBtn: "⚔️ Desafiar o Rei pela Coroa",
+        arenaTitle: "⚔️ Arena de Desafíos & Ranking Estudantil",
+        thStudent: "Estudante",
+        thScore: "Pontuação (GEM)",
+        thErrors: "Erros",
+        thStatus: "Status",
+        statusLeader: "Líder",
+        statusActive: "Ativo",
+        statusFighting: "Na batalha",
+        profileTitle: "👤 Perfil & Personalização RPG",
+        profileName: "Nome:",
+        profileStreak: "Sequência estelar:",
+        profileGems: "Gemas acumuladas:",
+        profileDivision: "Divisão Atual:",
+        profileChessWins: "Vitórias no Xadrez:",
+        askHintBtn: "🤖 Pedir dica ao Body IA",
+        aiGreeting: "Olá! Sou o Body. É um prazer recebê-lo no Academi-quest.",
+        aiHelpMsg: "🤖 Body IA: Muito bem anotado! Continue firme em sua formação profissional."
+      }
+    };
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.innerHTML = t[key];
+      });
+      document.getElementById('txtAuthBadge').innerText = t.txtAuthBadge;
+      document.getElementById('tabGoogle').innerText = t.tabGoogle;
+      document.getElementById('tabPhone').innerText = t.tabPhone;
+      document.getElementById('tabEmail').innerText = t.tabEmail;
+      document.getElementById('txtGoogleDesc').innerText = t.txtGoogleDesc;
+      document.getElementById('txtGoogleBtn').innerText = t.txtGoogleBtn;
+      document.getElementById('txtSmsBtn').innerText = t.txtSmsBtn;
+      document.getElementById('txtVerifySmsBtn').innerText = t.txtVerifySmsBtn;
+      document.getElementById('txtEmailBtn').innerText = t.txtEmailBtn;
+      document.getElementById('txtVerifyEmailBtn').innerText = t.txtVerifyEmailBtn;
+      renderTutorialBoard();
+    }
+
+    function switchAuthTab(method) {
+      document.getElementById('authGoogleBox').style.display = method === 'google' ? 'flex' : 'none';
+      document.getElementById('authPhoneBox').style.display = method === 'phone' ? 'flex' : 'none';
+      document.getElementById('authEmailBox').style.display = method === 'email' ? 'flex' : 'none';
+      document.getElementById('tabGoogle').className = `auth-tab-btn ${method === 'google' ? 'active' : ''}`;
+      document.getElementById('tabPhone').className = `auth-tab-btn ${method === 'phone' ? 'active' : ''}`;
+      document.getElementById('tabEmail').className = `auth-tab-btn ${method === 'email' ? 'active' : ''}`;
+    }
+
+    function loginWithGoogle() {
+      alert("🌐 ¡Conexión con Google exitosa! Bienvenido a Academi-quest.");
+      document.getElementById('authScreen').style.opacity = '0';
+      setTimeout(() => document.getElementById('authScreen').style.display = 'none', 300);
+    }
+
+    function sendPhoneSmsOtp() {
+      generatedOtp = '123456';
+      document.getElementById('phoneStep1').style.display = 'none';
+      document.getElementById('phoneStep2').style.display = 'flex';
+      document.getElementById('smsNotice').innerText = `📱 Código SMS de prueba: 123456`;
+    }
+    function verifyPhoneOtp() {
+      document.getElementById('authScreen').style.opacity = '0';
+      setTimeout(() => document.getElementById('authScreen').style.display = 'none', 300);
+    }
+    function sendEmailOtp() {
+      generatedOtp = '123456';
+      document.getElementById('emailStep1').style.display = 'none';
+      document.getElementById('emailStep2').style.display = 'flex';
+      document.getElementById('emailNotice').innerText = `✉️ Código de correo de prueba: 123456`;
+    }
+    function verifyEmailOtp() {
+      document.getElementById('authScreen').style.opacity = '0';
+      setTimeout(() => document.getElementById('authScreen').style.display = 'none', 300);
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+      const map = { constelacion: 'navConstelacion', voz: 'navVoz', ligas: 'navLigas', desafios: 'navDesafios', ajedrez: 'navAjedrez', perfil: 'navPerfil', quiz: 'navConstelacion' };
+      if (viewName !== 'quiz') {
+        document.getElementById(map[viewName]).classList.add('active');
+      }
+      document.getElementById('view' + viewName.charAt(0).toUpperCase() + viewName.slice(1)).classList.add('active-view');
+      
+      if(viewName === 'voz') speakAiGreeting();
+      if(viewName === 'ajedrez') {
+        initMainChessBoard();
+        renderTutorialBoard();
+      }
+    }
+
+    function switchChessTab(tab) {
+      document.getElementById('chessTutorialContent').style.display = tab === 'tutorial' ? 'flex' : 'none';
+      document.getElementById('chessIaContent').style.display = tab === 'ia' ? 'flex' : 'none';
+      document.getElementById('chessAmigosContent').style.display = tab === 'amigos' ? 'flex' : 'none';
+      document.getElementById('chessPodioContent').style.display = tab === 'podio' ? 'flex' : 'none';
+      document.getElementById('tabTutorial').className = `chess-tab-btn ${tab === 'tutorial' ? 'active' : ''}`;
+      document.getElementById('tabIa').className = `chess-tab-btn ${tab === 'ia' ? 'active' : ''}`;
+      document.getElementById('tabAmigos').className = `chess-tab-btn ${tab === 'amigos' ? 'active' : ''}`;
+      document.getElementById('tabPodio').className = `chess-tab-btn ${tab === 'podio' ? 'active' : ''}`;
+    }
+
+    function claimChestReward() {
+      xp += 50;
+      document.getElementById('xpCount').innerText = xp;
+      document.getElementById('profileXpNum').innerText = xp;
+      alert("🎁 ¡Cofre abierto con éxito! Has ganado +50 XP y avanzado en tus divisiones.");
+      document.getElementById('chestStatusText').innerText = "✅ Cofre reclamado por hoy.";
+    }
+
+    // AJEDREZ 8x8 CON IA
+    const pieceSymbols = {
+      'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
+      'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙',
+      '': ''
+    };
+
+    let boardState = [
+      'r', 'n', 'b', 'q', 'k', 'b', 'n', 'r',
+      'p', 'p', 'p', 'p', 'p', 'p', 'p', 'p',
+      '', '', '', '', '', '', '', '',
+      '', '', '', '', '', '', '', '',
+      '', '', '', '', '', '', '', '',
+      '', '', '', '', '', '', '', '',
+      'P', 'P', 'P', 'P', 'P', 'P', 'P', 'P',
+      'R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'
+    ];
+
+    let selectedSquare = null;
+    let isAiTurn = false;
+
+    function initMainChessBoard() {
+      const grid = document.getElementById('mainChessBoard');
+      grid.innerHTML = '';
+      for (let i = 0; i < 64; i++) {
+        const row = Math.floor(i / 8);
+        const col = i % 8;
+        const isDark = (row + col) % 2 === 1;
+        const square = document.createElement('div');
+        square.className = `chess-square ${isDark ? 'dark' : 'light'}`;
+        if (selectedSquare === i) square.classList.add('selected');
+        const pieceCode = boardState[i];
+        square.innerText = pieceSymbols[pieceCode] || '';
+        square.onclick = () => handleSquareClick(i);
+        grid.appendChild(square);
+      }
+    }
+
+    function handleSquareClick(index) {
+      if (isAiTurn) return;
+      const piece = boardState[index];
+      if (selectedSquare === null) {
+        if (piece !== '' && piece === piece.toUpperCase()) {
+          selectedSquare = index;
+          initMainChessBoard();
+        }
+      } else {
+        boardState[index] = boardState[selectedSquare];
+        boardState[selectedSquare] = '';
+        selectedSquare = null;
+        initMainChessBoard();
+        isAiTurn = true;
+        document.getElementById('iaMsg').innerText = "🤖 Body IA pensando...";
+        setTimeout(() => {
+          makeAiChessMove();
+          isAiTurn = false;
+        }, 800);
+      }
+    }
+
+    function makeAiChessMove() {
+      let blackPieces = [];
+      for (let i = 0; i < 64; i++) {
+        let p = boardState[i];
+        if (p !== '' && p === p.toLowerCase()) blackPieces.push({ index: i, piece: p });
+      }
+      if (blackPieces.length === 0) return;
+      blackPieces.sort(() => Math.random() - 0.5);
+      let moved = false;
+      for (let bp of blackPieces) {
+        let from = bp.index;
+        let dest = from + 8;
+        if (dest < 64 && boardState[dest] === '') {
+          boardState[dest] = boardState[from];
+          boardState[from] = '';
+          moved = true;
+          document.getElementById('iaMsg').innerText = "🤖 Body IA: ¡Movimiento realizado!";
+          break;
+        }
+      }
+      if (!moved) document.getElementById('iaMsg').innerText = "🤖 Body IA: Tu turno.";
+      initMainChessBoard();
+    }
+
+    function resetChessBoard() {
+      boardState = [
+        'r', 'n', 'b', 'q', 'k', 'b', 'n', 'r',
+        'p', 'p', 'p', 'p', 'p', 'p', 'p', 'p',
+        '', '', '', '', '', '', '', '',
+        '', '', '', '', '', '', '', '',
+        '', '', '', '', '', '', '', '',
+        '', '', '', '', '', '', '', '',
+        'P', 'P', 'P', 'P', 'P', 'P', 'P', 'P',
+        'R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'
+      ];
+      selectedSquare = null;
+      isAiTurn = false;
+      initMainChessBoard();
+      document.getElementById('iaMsg').innerText = "";
+    }
+
+    let tutorialStep = 0;
+    const chessLessonsData = {
+      es: [
+        { title: "1. El Peón (♟️)", desc: "🤖 <b>Body IA:</b> El peón avanza un cuadro hacia adelante y captura en diagonal." },
+        { title: "2. La Torre (♜)", desc: "🤖 <b>Body IA:</b> La torre se mueve en líneas rectas horizontales o verticales." },
+        { title: "3. El Caballo (♞)", desc: "🤖 <b>Body IA:</b> El caballo se mueve en forma de L y puede saltar piezas." },
+        { title: "4. El Alfil (♝)", desc: "🤖 <b>Body IA:</b> El alfil se mueve en diagonal por casillas del mismo color." },
+        { title: "5. La Dama (♛)", desc: "🤖 <b>Body IA:</b> La reina combina los movimientos de torre y alfil." },
+        { title: "6. El Rey (♚)", desc: "🤖 <b>Body IA:</b> El rey se mueve un solo cuadro en cualquier dirección." }
+      ],
+      en: [
+        { title: "1. The Pawn", desc: "🤖 <b>Body AI:</b> The pawn moves one square forward and captures diagonally." },
+        { title: "2. The Rook", desc: "🤖 <b>Body AI:</b> The rook moves in straight horizontal or vertical lines." },
+        { title: "3. The Knight", desc: "🤖 <b>Body AI:</b> The knight moves in an L-shape and can jump." },
+        { title: "4. The Bishop", desc: "🤖 <b>Body AI:</b> The bishop moves diagonally." },
+        { title: "5. The Queen", desc: "🤖 <b>Body AI:</b> The queen combines rook and bishop movements." },
+        { title: "6. The King", desc: "🤖 <b>Body AI:</b> The king moves one square in any direction." }
+      ],
+      pt: [
+        { title: "1. O Peão", desc: "🤖 <b>Body IA:</b> O peão avança uma casa e captura na diagonal." },
+        { title: "2. A Torre", desc: "🤖 <b>Body IA:</b> A torre move-se em linhas retas." },
+        { title: "3. O Cavalo", desc: "🤖 <b>Body IA:</b> O cavalo move-se em formato de L." },
+        { title: "4. O Bispo", desc: "🤖 <b>Body IA:</b> O bispo move-se na diagonal." },
+        { title: "5. A Dama", desc: "🤖 <b>Body IA:</b> A rainha combina torre e bispo." },
+        { title: "6. O Rei", desc: "🤖 <b>Body IA:</b> O rei move-se uma casa." }
+      ]
+    };
+
+    function renderTutorialBoard() {
+      const lessons = chessLessonsData[currentLang];
+      document.getElementById('tutorialText').innerHTML = lessons[tutorialStep].desc;
+      const grid = document.getElementById('tutorialBoard');
+      grid.innerHTML = '';
+      for (let i = 0; i < 64; i++) {
+        const row = Math.floor(i / 8);
+        const col = i % 8;
+        const isDark = (row + col) % 2 === 1;
+        const square = document.createElement('div');
+        square.className = `chess-square ${isDark ? 'dark' : 'light'}`;
+        let displayPiece = '';
+        if (tutorialStep === 0 && row === 6 && col === 4) displayPiece = '♙';
+        if (tutorialStep === 1 && row === 7 && col === 0) displayPiece = '♖';
+        if (tutorialStep === 2 && row === 7 && col === 1) displayPiece = '♘';
+        if (tutorialStep === 3 && row === 7 && col === 2) displayPiece = '♗';
+        if (tutorialStep === 4 && row === 7 && col === 3) displayPiece = '♕';
+        if (tutorialStep === 5 && row === 7 && col === 4) displayPiece = '♔';
+        square.innerText = displayPiece;
+        grid.appendChild(square);
+      }
+    }
+
+    function nextChessLesson() {
+      const lessons = chessLessonsData[currentLang];
+      tutorialStep = (tutorialStep + 1) % lessons.length;
+      renderTutorialBoard();
+    }
+
+    function winFriendMatch() {
+      if (friendWins < 20) {
+        friendWins++;
+        document.getElementById('winsNum').innerText = friendWins;
+        document.getElementById('podiumWins').innerText = friendWins;
+        document.getElementById('profileWins').innerText = friendWins;
+        if (friendWins === 20) {
+          document.getElementById('userTitleStatus').innerText = "¡Desbloqueado!";
+          const crownBtn = document.getElementById('crownBtn');
+          crownBtn.disabled = false;
+          crownBtn.style.background = "#2563eb";
+          alert("👑 ¡Felicidades! Has completado 20 victorias. ¡El trono de coronación está disponible!");
+        } else {
+          alert(`🏆 ¡Victoria registrada! Te faltan ${20 - friendWins} victorias para retar al Rey.`);
+        }
+      }
+    }
+
+    function challengeTheKing() {
+      alert("⚔️ ¡Duelo por la Corona iniciado! Has hecho jaque mate. ¡AHORA ERES EL NUEVO REY DEL AJEDREZ! 👑🎉");
+      document.getElementById('userTitleStatus').innerText = "¡REY ACTUAL 👑!";
+      document.getElementById('crownBtn').disabled = true;
+    }
+
+    function copyInviteLink() {
+      alert('📋 ¡Enlace copiado con éxito!');
+    }
+
+    function logout() {
+      document.getElementById('authScreen').style.display = 'flex';
+      document.getElementById('authScreen').style.opacity = '1';
+    }
+
+    // CARRERAS CON MALLAS CURRICULARES COMPLETAS POR SEMESTRES Y 18 PREGUNTAS POR RAMA
+    const CAREERS = {
+      medicina: {
+        name: 'Medicina', icon: '🩺',
+        semesters: [
+          {
+            num: 'Semestre 1',
+            subjects: [
+              { id: 'm1', name: 'Anatomía Humana I', icon: '🦴', progress: 0, target: 18 },
+              { id: 'm2', name: 'Biología Celular', icon: '🔬', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 2',
+            subjects: [
+              { id: 'm3', name: 'Anatomía Humana II', icon: '💀', progress: 0, target: 18 },
+              { id: 'm4', name: 'Bioquímica Médica', icon: '🧪', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 3',
+            subjects: [
+              { id: 'm5', name: 'Fisiología Humana I', icon: '🫀', progress: 0, target: 18 },
+              { id: 'm6', name: 'Embriología', icon: '👶', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 4',
+            subjects: [
+              { id: 'm7', name: 'Fisiología Humana II', icon: '🧠', progress: 0, target: 18 },
+              { id: 'm8', name: 'Patología General', icon: '🦠', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 5',
+            subjects: [
+              { id: 'm9', name: 'Farmacología Básica', icon: '💊', progress: 0, target: 18 },
+              { id: 'm10', name: 'Microbiología & Inmunología', icon: '🧬', progress: 0, target: 18 }
+            ]
+          }
+        ],
+        boss: { name: 'Boss del Castillo (Medicina)', hp: 100, maxHp: 100, target: 18, progress: 0 },
+        questions: [
+          { q: '¿Cuál es el hueso más largo del cuerpo humano?', options: ['Tibia', 'Fémur', 'Húmero', 'Radio'], answer: 1, hint: 'Hueso del muslo.' },
+          { q: '¿Qué órgano filtra la sangre?', options: ['Hígado', 'Páncreas', 'Riñones', 'Pulmones'], answer: 2, hint: 'En forma de frijol.' },
+          { q: '¿Cuál es la principal arteria del cuerpo?', options: ['Yugular', 'Aorta', 'Carótida', 'Femoral'], answer: 1, hint: 'Sale directo del corazón.' },
+          { q: '¿Cuántos huesos tiene el cuerpo humano adulto?', options: ['206', '198', '215', '180'], answer: 0, hint: 'Alrededor de 200.' },
+          { q: '¿Qué vitamina produce la piel con el sol?', options: ['Vitamina A', 'Vitamina C', 'Vitamina D', 'Vitamina K'], answer: 2, hint: 'La vitamina solar.' },
+          { q: '¿Cuál es la unidad funcional del riñón?', options: ['Neurona', 'Nefrona', 'Alvéolo', 'Hepatocito'], answer: 1, hint: 'Filtra la orina.' },
+          { q: '¿Qué tipo de sangre es donante universal?', options: ['A+', 'AB+', 'O negativo', 'B-'], answer: 2, hint: 'Sin aglutinógenos.' },
+          { q: '¿Qué gas transporta la hemoglobina?', options: ['Nitrógeno', 'Oxígeno', 'Monóxido', 'Helio'], answer: 1, hint: 'Esencial para respirar.' },
+          { q: '¿Qué glándula regula el metabolismo?', options: ['Tiroides', 'Páncreas', 'Pituitaria', 'Timazo'], answer: 0, hint: 'En el cuello.' },
+          { q: '¿Cuál es el músculo principal de la respiración?', options: ['Bíceps', 'Diafragma', 'Pectoral', 'Deltoides'], answer: 1, hint: 'Separa tórax de abdomen.' },
+          { q: '¿Qué célula combate las infecciones?', options: ['Glóbulos rojos', 'Plaquetas', 'Glóbulos blancos', 'Adipocitos'], answer: 2, hint: 'Leucocitos.' },
+          { q: '¿Cuál es el órgano más grande del cuerpo?', options: ['Cerebro', 'Hígado', 'Piel', 'Intestino'], answer: 2, hint: 'Cubre el exterior.' },
+          { q: '¿Qué hormona regula el azúcar en sangre?', options: ['Insulina', 'Adrenalina', 'Tiroxina', 'Estrógeno'], answer: 0, hint: 'Producida en el páncreas.' },
+          { q: '¿En qué órgano se produce la bilis?', options: ['Vesícula', 'Hígado', 'Estómago', 'Bazo'], answer: 1, hint: 'Glándula anexa grande.' },
+          { q: '¿Cómo se llama la parte blanca del ojo?', options: ['Córnea', 'Iris', 'Esclera', 'Retina'], answer: 2, hint: 'Capa protectora externa.' },
+          { q: '¿Cuál es la función de las plaquetas?', options: ['Transportar oxígeno', 'Coagular la sangre', 'Defender de bacterias', 'Producir anticuerpos'], answer: 1, hint: 'Detienen hemorragias.' },
+          { q: '¿Qué válvula separa la aurícula y ventrículo izquierdos?', options: ['Tricúspide', 'Mitral o Bicúspide', 'Aórtica', 'Pulmonar'], answer: 1, hint: 'Del lado izquierdo.' },
+          { q: '¿Qué vitamina previene el escorbuto?', options: ['Vitamina A', 'Vitamina C', 'Vitamina D', 'Vitamina B12'], answer: 1, hint: 'Cítricos.' }
+        ]
+      },
+      psicologia: {
+        name: 'Psicología', icon: '🧠',
+        semesters: [
+          {
+            num: 'Semestre 1',
+            subjects: [
+              { id: 'p1', name: 'Fundamentos de Psicología', icon: '📖', progress: 0, target: 18 },
+              { id: 'p2', name: 'Historia de la Psicología', icon: '⏳', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 2',
+            subjects: [
+              { id: 'p3', name: 'Psicología del Desarrollo I', icon: '🌱', progress: 0, target: 18 },
+              { id: 'p4', name: 'Neuroanatomía', icon: '🧠', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 3',
+            subjects: [
+              { id: 'p5', name: 'Psicoanálisis Clásico', icon: '🛋️', progress: 0, target: 18 },
+              { id: 'p6', name: 'Psicología del Desarrollo II', icon: '🧒', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 4',
+            subjects: [
+              { id: 'p7', name: 'Teorías Cognitivo-Conductuales', icon: '💡', progress: 0, target: 18 },
+              { id: 'p8', name: 'Psicopatología I', icon: '⚠️', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 5',
+            subjects: [
+              { id: 'p9', name: 'Psicometría y Tests', icon: '📊', progress: 0, target: 18 },
+              { id: 'p10', name: 'Psicología Social', icon: '👥', progress: 0, target: 18 }
+            ]
+          }
+        ],
+        boss: { name: 'Boss del Castillo (Psicología)', hp: 100, maxHp: 100, target: 18, progress: 0 },
+        questions: [
+          { q: '¿Quién es considerado el padre del psicoanálisis?', options: ['Jean Piaget', 'Sigmund Freud', 'B.F. Skinner', 'Carl Rogers'], answer: 1, hint: 'Estudio de los sueños.' },
+          { q: '¿Qué teoría desarrolló Jean Piaget?', options: ['Desarrollo cognitivo', 'Condicionamiento clásico', 'Jerarquía de necesidades', 'Inconsciente colectivo'], answer: 0, hint: 'Etapas infantiles.' },
+          { q: '¿Cuál es el enfoque principal de la terapia cognitivo-conductual?', options: ['Análisis de sueños', 'Modificación de pensamientos y conductas', 'Hipnosis profunda', 'Dinámicas de grupo'], answer: 1, hint: 'Pensamiento y acción.' },
+          { q: '¿Quién propuso el condicionamiento operante con ratas y palomas?', options: ['Ivan Pavlov', 'B.F. Skinner', 'John Watson', 'Sigmund Freud'], answer: 1, hint: 'Caja de Skinner.' },
+          { q: '¿Qué jerarquía de necesidades propuso Abraham Maslow?', options: ['Pirámide de necesidades', 'Etapas psicosociales', 'Inteligencias múltiples', 'Inconsciente'], answer: 0, hint: 'Desde supervivencia hasta autorrealización.' },
+          { q: '¿Qué autor estudió el condicionamiento clásico con perros?', options: ['Ivan Pavlov', 'Albert Bandura', 'Erik Erikson', 'Carl Jung'], answer: 0, hint: 'Campana y salivación.' },
+          { q: '¿Qué es la disonancia cognitiva?', options: ['Un trastorno mental', 'Tensión por creencias contradictorias', 'Pérdida de memoria', 'Exceso de inteligencia'], answer: 1, hint: 'Incongruencia interna.' },
+          { q: '¿Cuál es el objeto de estudio de la psicología?', options: ['La mente y el comportamiento', 'Las estructuras cerebrales', 'Las constelaciones', 'La economía social'], answer: 0, hint: 'Conducta humana.' },
+          { q: '¿Quién formuló el concepto de arquetipos e inconsciente colectivo?', options: ['Carl Jung', 'Sigmund Freud', 'Alfred Adler', 'Jean Piaget'], answer: 0, hint: 'Psicología analítica.' },
+          { q: '¿Qué mide el coeficiente intelectual (CI)?', options: ['Personalidad', 'Habilidades cognitivas vs promedio', 'Madurez emocional', 'Creatividad artística'], answer: 1, hint: 'Test de inteligencia.' },
+          { q: '¿Qué es la empatía?', options: ['Sentir lástima', 'Comprender y compartir sentimientos ajenos', 'Estar de acuerdo con todos', 'Aislamiento social'], answer: 1, hint: 'Ponerse en los zapatos del otro.' },
+          { q: '¿Qué caracteriza al trastorno de ansiedad generalizada?', options: ['Felicidad extrema', 'Preocupación excesiva y constante', 'Amnesia total', 'Falta de sueño única'], answer: 1, hint: 'Worry constante.' },
+          { q: '¿Qué es el refuerzo positivo en conductismo?', options: ['Un castigo físico', 'Añadir un estímulo agradable para aumentar conducta', 'Retirar comida', 'Ignorar al sujeto'], answer: 1, hint: 'Premio.' },
+          { q: '¿Qué tipo de memoria almacena información por pocos segundos?', options: ['Memoria a largo plazo', 'Memoria sensorial / de trabajo', 'Memoria genética', 'Memoria episódica'], answer: 1, hint: 'Corto plazo.' },
+          { q: '¿Cuál es la etapa final del desarrollo psicosocial de Erikson?', options: ['Confianza vs Desconfianza', 'Integridad vs Desesperación', 'Identidad vs Confusión', 'Industria vs Inferioridad'], answer: 1, hint: 'Vejez.' },
+          { q: '¿Qué es la resiliencia?', options: ['Resistencia física', 'Capacidad de superar la adversidad', 'Inmunidad a enfermedades', 'Rigidez mental'], answer: 1, hint: 'Doblarse sin romperse.' },
+          { q: '¿Qué mide el test de Rorschach?', options: ['Inteligencia matemática', 'Personalidad mediante manchas de tinta', 'Capacidad auditiva', 'Velocidad de reflejos'], answer: 1, hint: 'Manchas simétricas.' },
+          { q: '¿Qué es la introversión según Carl Jung?', options: ['Miedo a la gente', 'Energía enfocada en el mundo interno', 'Falta de habla', 'Tristeza crónica'], answer: 1, hint: 'Mundo interior.' }
+        ]
+      },
+      sistemas: {
+        name: 'Ingeniería de Sistemas', icon: '💻',
+        semesters: [
+          {
+            num: 'Semestre 1',
+            subjects: [
+              { id: 's1', name: 'Lógica & Algoritmos (DFD)', icon: '📐', progress: 0, target: 18 },
+              { id: 's2', name: 'Introducción a la Web (HTML/CSS)', icon: '🌐', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 2',
+            subjects: [
+              { id: 's3', name: 'Programación Orientada a Objetos (Java)', icon: '☕', progress: 0, target: 18 },
+              { id: 's4', name: 'Estructuras de Datos', icon: '📚', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 3',
+            subjects: [
+              { id: 's5', name: 'Bases de Datos Relacionales (SQL)', icon: '🗄️', progress: 0, target: 18 },
+              { id: 's6', name: 'Matemáticas Discretas', icon: '🔢', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 4',
+            subjects: [
+              { id: 's7', name: 'Arquitectura de Software & APIs', icon: '⚡', progress: 0, target: 18 },
+              { id: 's8', name: 'Control de Versiones (Git)', icon: '🌿', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 5',
+            subjects: [
+              { id: 's9', name: 'Desarrollo Web Full Stack', icon: '🚀', progress: 0, target: 18 },
+              { id: 's10', name: 'Ingeniería de Software (ERS)', icon: '📋', progress: 0, target: 18 }
+            ]
+          }
+        ],
+        boss: { name: 'Boss del Castillo (Servidor Central)', hp: 100, maxHp: 100, target: 18, progress: 0 },
+        questions: [
+          { q: '¿Qué estructura de datos opera bajo el principio LIFO (Last In, First Out)?', options: ['Pila (Stack)', 'Cola (Queue)', 'Árbol Binario', 'Grafo'], answer: 0, hint: 'Como una torre de platos.' },
+          { q: '¿Qué lenguaje se usa para consultar bases de datos relacionales?', options: ['HTML', 'SQL', 'CSS', 'Python'], answer: 1, hint: 'Structured Query Language.' },
+          { q: '¿Cuál es la complejidad temporal de la búsqueda binaria en un arreglo ordenado?', options: ['O(n)', 'O(n^2)', 'O(log n)', 'O(1)'], answer: 2, hint: 'Divide y vencerás.' },
+          { q: '¿Qué significa POO en programación?', options: ['Proceso Orientado a Objetos', 'Programación Orientada a Objetos', 'Plataforma Operativa Ordinaria', 'Puerto de Órdenes Ópticas'], answer: 1, hint: 'Clases y objetos.' },
+          { q: '¿Qué protocolo se usa para páginas web seguras?', options: ['HTTP', 'FTP', 'HTTPS', 'SMTP'], answer: 2, hint: 'Con SSL/TLS.' },
+          { q: '¿Qué es una clave primaria (Primary Key) en bases de datos?', options: ['Un campo opcional', 'Un identificador único de registro', 'Una contraseña de usuario', 'Una copia de seguridad'], answer: 1, hint: 'Identificador único.' },
+          { q: '¿Cuál es el principio fundamental de la POO que oculta detalles internos?', options: ['Herencia', 'Polimorfismo', 'Encotramiento', 'Encapsulamiento'], answer: 3, hint: 'Cápsula protectora.' },
+          { q: '¿Qué puerto usa por defecto el protocolo HTTP?', options: ['21', '80', '443', '3306'], answer: 1, hint: 'Puerto estándar web.' },
+          { q: '¿Qué es Git?', options: ['Un lenguaje de programación', 'Un sistema de control de versiones', 'Un sistema operativo', 'Una base de datos'], answer: 1, hint: 'Control de código.' },
+          { q: '¿Qué significa HTML?', options: ['HyperText Markup Language', 'High Transfer Machine Language', 'Hyperlink Text Modern Link', 'Home Tool Multi Language'], answer: 0, hint: 'Estructura web.' },
+          { q: '¿Qué estructura de datos opera bajo FIFO (First In, First Out)?', options: ['Pila', 'Cola (Queue)', 'Árbol', 'Tabla Hash'], answer: 1, hint: 'Fila de banco.' },
+          { q: '¿Qué es un IDE?', options: ['Un disco duro', 'Entorno de Desarrollo Integrado', 'Un virus informático', 'Un protocolo de red'], answer: 1, hint: 'Software para programar.' },
+          { q: '¿Qué significa API?', options: ['Application Programming Interface', 'Advanced Program Instruction', 'Automated Process Integration', 'Application Private Internet'], answer: 0, hint: 'Interfaz de software.' },
+          { q: '¿Cuál de estos es un lenguaje interpretado / de scripting?', options: ['C++', 'Java', 'Python', 'Assembly'], answer: 2, hint: 'Dinámico y popular en IA.' },
+          { q: '¿Qué es el Big O en ciencias de la computación?', options: ['Un procesador', 'La complejidad algorítmica', 'Un sistema operativo', 'Una memoria RAM'], answer: 1, hint: 'Eficiencia de código.' },
+          { q: '¿Qué es una clase en Java?', options: ['Una variable', 'Una plantilla o molde para crear objetos', 'Un bucle', 'Una base de datos'], answer: 1, hint: 'Molde.' },
+          { q: '¿Qué es la recursividad?', options: ['Un error de sintaxis', 'Una función que se llama a sí misma', 'Un ciclo infinito obligatorio', 'Un tipo de dato'], answer: 1, hint: 'Llamada propia.' },
+          { q: '¿Qué base de datos es NoSQL?', options: ['MySQL', 'PostgreSQL', 'MongoDB', 'Oracle'], answer: 2, hint: 'Orientada a documentos.' }
+        ]
+      },
+      contaduria: {
+        name: 'Contaduría Pública', icon: '📊',
+        semesters: [
+          {
+            num: 'Semestre 1',
+            subjects: [
+              { id: 'cp1', name: 'Introducción a la Contabilidad', icon: '📘', progress: 0, target: 18 },
+              { id: 'cp2', name: 'Matemáticas Básicas', icon: '➕', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 2',
+            subjects: [
+              { id: 'cp3', name: 'Contabilidad Financiera I', icon: '💰', progress: 0, target: 18 },
+              { id: 'cp4', name: 'Matemáticas Financieras', icon: '📈', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 3',
+            subjects: [
+              { id: 'cp5', name: 'Contabilidad Financiera II', icon: '📑', progress: 0, target: 18 },
+              { id: 'cp6', name: 'Normas NIIF I', icon: '🌐', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 4',
+            subjects: [
+              { id: 'cp7', name: 'Costos I', icon: '⚙️', progress: 0, target: 18 },
+              { id: 'cp8', name: 'NIIF Avanzadas', icon: '🔍', progress: 0, target: 18 }
+            ]
+          },
+          {
+            num: 'Semestre 5',
+            subjects: [
+              { id: 'cp9', name: 'Auditoría Financiera I', icon: '🕵️', progress: 0, target: 18 },
+              { id: 'cp10', name: 'Legislación Tributaria', icon: '🏛️', progress: 0, target: 18 }
+            ]
+          }
+        ],
+        boss: { name: 'Boss del Castillo (Auditoría Extrema)', hp: 100, maxHp: 100, target: 18, progress: 0 },
+        questions: [
+          { q: 'En la ecuación patrimonial contable, ¿a qué es igual el Activo?', options: ['Pasivo - Patrimonio', 'Pasivo + Patrimonio', 'Ingresos - Gastos', 'Capital x Utilidad'], answer: 1, hint: 'Recursos y obligaciones.' },
+          { q: '¿Qué representan las Normas Internacionales de Información Financiera (NIIF)?', options: ['Leyes penales', 'Estándares contables globales', 'Impuestos locales', 'Auditorías de software'], answer: 1, hint: 'Lenguaje financiero mundial.' },
+          { q: '¿Qué es el pasivo en contabilidad?', options: ['Los bienes de la empresa', 'Las deudas y obligaciones', 'Las ganancias netas', 'El capital social'], answer: 1, hint: 'Obligaciones contraídas.' },
+          { q: '¿Qué es un estado de resultados?', options: ['Un inventario de bienes', 'Informe de ingresos, costos y gastos', 'Lista de deudores', 'Presupuesto de personal'], answer: 1, hint: 'Pérdidas y ganancias.' },
+          { q: '¿Qué significa la partida doble?', options: ['Pagar dos veces', 'Todo cargo corresponde un abono por igual valor', 'Tener dos contadores', 'Llevar dos libros'], answer: 1, hint: 'Debe y Haber.' },
+          { q: '¿Qué es la depreciación?', options: ['Aumento de valor de un activo', 'Pérdida de valor de un activo por uso o tiempo', 'Pago de impuestos', 'Préstamo bancario'], answer: 1, hint: 'Desgaste.' },
+          { q: '¿Cuál es el impuesto al valor agregado en muchos países?', options: ['ISR', 'IVA', 'Predial', 'Arancel'], answer: 1, hint: 'Impuesto al consumo.' },
+          { q: '¿Qué es el flujo de caja?', options: ['Dinero en efectivo disponible en un periodo', 'La caja fuerte física', 'Los ingresos futuros estimados', 'Las deudas a corto plazo'], answer: 0, hint: 'Entradas y salidas de efectivo.' },
+          { q: '¿Qué es el balance general?', options: ['Estado financiero de activos, pasivos y patrimonio a una fecha', 'Informe de ventas diarias', 'Lista de sueldos', 'Cálculo de impuestos'], answer: 0, hint: 'Foto financiera.' },
+          { q: '¿Qué es un activo corriente?', options:['Bienes que se convierten en dinero en menos de un año', 'Edificios y terrenos', 'Deudas a 10 años', 'Patentes'], answer: 0, hint: 'Liquidez rápida.' },
+          { q: '¿Qué es el punto de equilibrio?', options: ['Ganancia máxima', 'Donde los ingresos igualan los costos totales', 'Pérdida total', 'Inversión inicial'], answer: 1, hint: 'Ni gana ni pierde.' },
+          { q: '¿Qué es la auditoría financiera?', options: ['Revisión y verificación de estados financieros', 'Elaboración de la nómina', 'Cobro de cartera', 'Diseño de software contable'], answer: 0, hint: 'Examen independiente.' },
+          { q: '¿Qué es el capital de trabajo?', options: ['Dinero para operar el día a día', 'Maquinaria pesada', 'Capital social inicial', 'Dividendos repartidos'], answer: 0, hint: 'Activo corriente menos pasivo corriente.' },
+          { q: '¿Qué es una cuenta T?', options: ['Una cuenta bancaria en internet', 'Representación gráfica de una cuenta contable', 'Un impuesto trimestral', 'Un tipo de factura'], answer: 1, hint: 'Debe y Haber.' },
+          { q: '¿Qué es el costo de ventas?', options: ['Valor de adquisición de lo vendido', 'Gastos de oficina', 'Publicidad', 'Salario del gerente'], answer: 0, hint: 'Costo directo de producción.' },
+          { q: '¿Qué es la reserva legal?', options: ['Dinero retenido por ley de las utilidades', 'Multas fiscales', 'Préstamos intocables', 'Capital de socios'], answer: 0, hint: 'Protección patrimonial.' },
+          { q: '¿Qué es un dividendo?', options: ['Parte de las utilidades repartida a socios', 'Un impuesto corporativo', 'Una deuda bancaria', 'Un gasto operativo'], answer: 0, hint: 'Pago a accionistas.' },
+          { q: '¿Qué es la contabilidad de costos?', options: ['Registro de gastos de producción y fabricación', 'Control de impuestos personales', 'Auditoría externa', 'Venta al por menor'], answer: 0, hint: 'Fabricación.' }
+        ]
+      }
+    };
+
+    let currentCareerKey = 'medicina';
+    let activeSubjectRef = null;
+    let isBossQuiz = false;
+    let currentActiveQuestion = null;
+
+    window.onload = () => {
+      renderMajors();
+      renderSemesterGrid();
+      renderTutorialBoard();
+      initMainChessBoard();
+    };
+
+    function renderMajors() {
+      const container = document.getElementById('majorsList');
+      container.innerHTML = '';
+      Object.keys(CAREERS).forEach(key => {
+        const c = CAREERS[key];
+        const card = document.createElement('div');
+        card.style.cssText = `display:flex; align-items:center; gap:0.75rem; padding:0.6rem 0.8rem; border-radius:12px; cursor:pointer; font-weight:800; font-size:0.9rem; border:2px solid ${key === currentCareerKey ? '#2563eb' : '#cbd5e1'}; background:${key === currentCareerKey ? '#e0f2fe' : '#fff'}; color:var(--text-main);`;
+        card.onclick = () => {
+          currentCareerKey = key;
+          renderMajors();
+          renderSemesterGrid();
+        };
+        card.innerHTML = `<span style="font-size:1.4rem;">${c.icon}</span><span>${c.name}</span>`;
+        container.appendChild(card);
+      });
+    }
+
+    function renderSemesterGrid() {
+      const career = CAREERS[currentCareerKey];
+      document.getElementById('constTitle').innerText = career.name;
+      const container = document.getElementById('semesterGridContainer');
+      container.innerHTML = '';
+
+      career.semesters.forEach((sem, semIdx) => {
+        const semCard = document.createElement('div');
+        semCard.className = 'semester-card';
+        
+        let subjectsHtml = `<div class="semester-title"><span>📚 ${sem.num}</span></div><div class="subjects-row">`;
+        sem.subjects.forEach((sub, subIdx) => {
+          const isCompleted = sub.progress >= sub.target;
+          subjectsHtml += `
+            <div class="subject-node ${isCompleted ? 'completed' : ''}" onclick="openQuizPage('subject', ${semIdx}, ${subIdx})">
+              <span style="font-size:1.4rem;">${sub.icon}</span>
+              <div>
+                <div>${sub.name}</div>
+                <div style="font-size:0.7rem; color:var(--text-sub);">${sub.progress}/${sub.target} aciertos</div>
+              </div>
+            </div>
+          `;
+        });
+        subjectsHtml += `</div>`;
+        semCard.innerHTML = subjectsHtml;
+        container.appendChild(semCard);
+      });
+
+      // Añadir Boss del Castillo al final
+      const boss = career.boss;
+      const bossCard = document.createElement('div');
+      bossCard.className = 'semester-card';
+      bossCard.style.background = 'linear-gradient(135deg, #f3e8ff, #ede9fe)';
+      bossCard.style.borderColor = '#d8b4fe';
+      bossCard.innerHTML = `
+        <div class="semester-title" style="color:#6b21a8;"><span>🏰 Desafío Final Universitario</span></div>
+        <div class="boss-subject-node" onclick="openQuizPage('boss', 0, 0)">
+          <span style="font-size:1.8rem;">🏰</span>
+          <div style="width:100%;">
+            <div>${boss.name}</div>
+            <div style="font-size:0.8rem; font-weight:700;">HP Actual: ${boss.hp} / 100</div>
+          </div>
+        </div>
+      `;
+      container.appendChild(bossCard);
+    }
+
+    function openQuizPage(type, semIdx, subIdx) {
+      isBossQuiz = (type === 'boss');
+      const career = CAREERS[currentCareerKey];
+      
+      if (isBossQuiz) {
+        activeSubjectRef = career.boss;
+        document.getElementById('quizPageTitle').innerText = `⚔️ ${career.boss.name}`;
+        document.getElementById('quizPageSub').innerText = `Derrota al Boss reduciendo sus 100 HP con tus respuestas correctas.`;
+        document.getElementById('quizBossHpBox').style.display = 'block';
+        document.getElementById('bossHpFill').style.width = `${(career.boss.hp / career.boss.maxHp) * 100}%`;
+        document.getElementById('bossHpTxt').innerText = `HP: ${career.boss.hp} / 100`;
+      } else {
+        activeSubjectRef = career.semesters[semIdx].subjects[subIdx];
+        document.getElementById('quizPageTitle').innerText = `📖 ${activeSubjectRef.name}`;
+        document.getElementById('quizPageSub').innerText = `Progreso de la materia: ${activeSubjectRef.progress} / ${activeSubjectRef.target} aciertos`;
+        document.getElementById('quizBossHpBox').style.display = 'none';
+      }
+
+      document.getElementById('aiHintBox').style.display = 'none';
+      switchView('quiz');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const career = CAREERS[currentCareerKey];
+      currentActiveQuestion = career.questions[Math.floor(Math.random() * career.questions.length)];
+      document.getElementById('questionTxt').innerText = currentActiveQuestion.q;
+      document.getElementById('aiHintBox').style.display = 'none';
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      currentActiveQuestion.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<b>${String.fromCharCode(65 + idx)}.</b> ${opt}`;
+        btn.onclick = () => checkAnswer(idx, currentActiveQuestion.answer, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function askBodyAI() {
+      const hintBox = document.getElementById('aiHintBox');
+      hintBox.style.display = 'block';
+      hintBox.innerHTML = `🤖 <b>Body IA:</b> Pista: "${currentActiveQuestion.hint}"`;
+    }
+
+    function triggerBossPower() {
+      const powerOverlay = document.getElementById('bossPower');
+      powerOverlay.classList.add('active');
+      document.body.classList.add('screen-shake');
+      setTimeout(() => {
+        powerOverlay.classList.remove('active');
+        document.body.classList.remove('screen-shake');
+      }, 500);
+    }
+
+    function checkAnswer(selected, correct, btn) {
+      const career = CAREERS[currentCareerKey];
+      if (selected === correct) {
+        btn.classList.add('correct');
+        correctStreakCount++;
+
+        if (correctStreakCount >= 5) {
+          correctStreakCount = 0;
+          if (brains < maxBrains) {
+            brains++;
+            document.getElementById('brainCount').innerText = `${brains}`;
+            alert("💙 ¡Excelente racha de 5 aciertos! Has recuperado +1 punto de vida.");
+          }
+        }
+
+        if (isBossQuiz) {
+          career.boss.hp = Math.max(0, career.boss.hp - 10);
+          document.getElementById('bossHpFill').style.width = `${(career.boss.hp / career.boss.maxHp) * 100}%`;
+          document.getElementById('bossHpTxt').innerText = `HP: ${career.boss.hp} / 100`;
+          
+          if (career.boss.hp <= 0) {
+            setTimeout(() => {
+              alert("🎉 ¡Has derrotado al Boss del Castillo con éxito!");
+              completedLessons++;
+              document.getElementById('completedLessonsCount').innerText = completedLessons;
+              switchView('constelacion');
+              renderSemesterGrid();
+            }, 400);
+            return;
+          }
+        } else {
+          activeSubjectRef.progress++;
+          document.getElementById('quizPageSub').innerText = `Progreso de la materia: ${activeSubjectRef.progress} / ${activeSubjectRef.target} aciertos`;
+          if (activeSubjectRef.progress >= activeSubjectRef.target) {
+            setTimeout(() => {
+              alert("🌟 ¡Materia universitaria completada con éxito! Has ganado experiencia.");
+              completedLessons++;
+              document.getElementById('completedLessonsCount').innerText = completedLessons;
+              switchView('constelacion');
+              renderSemesterGrid();
+            }, 400);
+            return;
+          }
+        }
+        setTimeout(() => loadQuestion(), 500);
+      } else {
+        btn.classList.add('wrong');
+        correctStreakCount = 0;
+        brains = Math.max(0, brains - 1);
+        document.getElementById('brainCount').innerText = `${brains}`;
+        
+        triggerBossPower();
+        alert("❌ ¡Incorrecto! El Boss del Castillo te ha lanzado un poder especial. Pierdes 1 vida.");
+
+        if (brains === 0) {
+          alert("⚠️ ¡Te has quedado sin vida! Recargando energía...");
+          brains = 25;
+          document.getElementById('brainCount').innerText = `${brains}`;
+          switchView('constelacion');
+        } else {
+          setTimeout(() => loadQuestion(), 500);
+        }
+      }
+    }
+
+    function startVoiceInteraction() {
+      speakAiResponse(translations[currentLang].aiGreeting);
+    }
+    function speakAiGreeting() {
+      speakAiResponse(translations[currentLang].aiGreeting);
+    }
+    function speakAiResponse(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = currentLang === 'en' ? 'en-US' : currentLang === 'pt' ? 'pt-BR' : 'es-ES';
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+  </script>
 </body>
 </html>
